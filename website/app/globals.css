@@ -88,3 +88,13 @@ footer .brand { color: #0c0c0e; font-size: 16px; }
   .hero *, .stage img { animation: none !important; }
   .button, .cards article { transition: none; }
 }
+
+/* phones: one readable note instead of three clipped ones, and an even tag grid */
+@media (max-width: 600px) {
+  .hero { padding-top: 48px; }
+  .stage { margin-top: 36px; padding-top: 32px; }
+  .stage .side { display: none; }
+  .stage .main { width: min(340px, 88%); max-width: 100%; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 44px; }
+  .chips li { display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px 8px; font-size: 13px; }
+}
