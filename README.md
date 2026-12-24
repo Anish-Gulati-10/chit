@@ -94,7 +94,7 @@ Everything stays on your Mac, in `~/Library/Application Support/StickyTodo/tasks
 
 ## Website
 
-A Next.js page in `website/`.
+Live at https://anish-gulati-10.github.io/chit/. A Next.js page in `website/`, deployed by GitHub Actions on every push that changes it.
 
 ```bash
 npm --prefix website install
