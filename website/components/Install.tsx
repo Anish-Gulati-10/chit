@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { download } from '@/lib/links';
 
 export default function Install() {
@@ -9,7 +10,7 @@ export default function Install() {
         <li><b>Move</b> Chit.app to Applications and open it.</li>
         <li><b>Allow</b> it once: System Settings → Privacy &amp; Security → Open Anyway.</li>
       </ol>
-      <a className="button dark" href={download}>Download for Mac</a>
+      <Link className="button dark" href={download}>Download for Mac</Link>
     </section>
   );
 }
