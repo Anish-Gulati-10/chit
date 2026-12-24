@@ -73,6 +73,8 @@ struct Checkbox: View {
             }
         }
         .frame(width: 14, height: 14)
+        .frame(width: 22, height: 20) // the whole box is clickable, not just its pen lines
+        .contentShape(Rectangle())
     }
 }
 
