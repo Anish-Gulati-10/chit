@@ -279,11 +279,20 @@ struct Note: View {
         editing = item.id
         DispatchQueue.main.async {
             focus = item.id
-            // macOS selects everything on focus; put the cursor at the end so typing adds to the task.
-            DispatchQueue.main.async {
-                guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return }
+            cursorToEnd()
+        }
+    }
+
+    /// macOS selects everything on focus, so typing would replace the task. Wait for the editor, then move to the end.
+    private func cursorToEnd(tries: Int = 20) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+            // Ask our own window: NSApp.keyWindow is nil while another app is still active.
+            if let editor = NSApp.windows.lazy.compactMap({ $0 as? NoteWindow }).first?.firstResponder as? NSTextView,
+               editor.string == editText, editor.selectedRange().length > 0 {
                 editor.moveToEndOfDocument(nil)
                 respace(editor)
+            } else if tries > 0 {
+                cursorToEnd(tries: tries - 1)
             }
         }
     }
