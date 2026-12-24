@@ -1,0 +1,75 @@
+import Foundation
+
+struct Item: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var text: String
+    var weekend = false
+    var onDay: String? // hidden until this "yyyy-MM-dd", then stays until ticked
+    var doneDay: String? // "yyyy-MM-dd"; nil = still open, so it carries over by itself
+}
+
+func dayKey(_ date: Date) -> String {
+    let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+}
+
+// Sat and Sun, not Calendar.isDateInWeekend: some regions (India) count only Sunday.
+func isWeekend(_ date: Date) -> Bool { [1, 7].contains(Calendar.current.component(.weekday, from: date)) }
+
+struct Board: Codable {
+    var items: [Item] = []
+
+    private func waiting(_ item: Item, _ now: Date) -> Bool {
+        (item.weekend && !isWeekend(now)) || (item.onDay ?? "") > dayKey(now)
+    }
+
+    /// What is on the note: open tasks that are due, plus the ones ticked today.
+    func today(_ now: Date) -> [Item] {
+        items.filter { $0.doneDay == dayKey(now) || ($0.doneDay == nil && !waiting($0, now)) }
+    }
+
+    /// Tasks tucked away for a later day.
+    func later(_ now: Date) -> [Item] {
+        items.filter { $0.doneDay == nil && waiting($0, now) }
+    }
+
+    /// Last 7 days, newest first, with what was ticked on each.
+    func history(_ now: Date) -> [(date: Date, items: [Item])] {
+        (0..<7).map { back in
+            let date = Calendar.current.date(byAdding: .day, value: -back, to: now)!
+            return (date, items.filter { $0.doneDay == dayKey(date) })
+        }
+    }
+
+    mutating func add(_ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !t.isEmpty { items.append(Item(text: t)) }
+    }
+
+    mutating func update(_ id: UUID, _ change: (inout Item) -> Void) {
+        if let i = items.firstIndex(where: { $0.id == id }) { change(&items[i]) }
+    }
+
+    /// Reorder within the visible list (same offsets SwiftUI's onMove gives).
+    mutating func move(_ visible: [Item], from: IndexSet, to: Int) {
+        let moving = from.map { visible[$0] }
+        let ids = Set(moving.map(\.id))
+        let before = visible[to...].first { !ids.contains($0.id) }
+        items.removeAll { ids.contains($0.id) }
+        let at = items.firstIndex { $0.id == before?.id } ?? items.endIndex
+        items.insert(contentsOf: moving, at: at)
+    }
+
+    static func load(_ url: URL) -> Board {
+        guard let data = try? Data(contentsOf: url) else { return Board() }
+        if let board = try? JSONDecoder().decode(Board.self, from: data) { return board }
+        // Unreadable file: keep a copy so the next save cannot wipe the tasks.
+        try? FileManager.default.copyItem(at: url, to: url.appendingPathExtension("broken-\(Int(Date().timeIntervalSince1970))"))
+        return Board()
+    }
+
+    func save(_ url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+    }
+}
