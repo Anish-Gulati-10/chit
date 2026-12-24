@@ -25,6 +25,19 @@ struct Pen: Shape {
     }
 }
 
+/// Crosses out every line of a wrapped task, not just the middle of the block.
+struct Struck: TextRenderer {
+    let on: Bool
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            context.draw(line)
+            guard on else { continue }
+            let pen = Pen(points: [.init(x: 0, y: 0.62), .init(x: 0.35, y: 0.54), .init(x: 0.7, y: 0.6), .init(x: 1.02, y: 0.48)])
+            context.stroke(pen.path(in: line.typographicBounds.rect), with: .color(ink), lineWidth: 1.3)
+        }
+    }
+}
+
 struct Checkbox: View {
     let done: Bool
     var body: some View {
@@ -133,7 +146,7 @@ struct Note: View {
             ForEach(items) { row($0, now: now) }
                 .onMove { board.move(items, from: $0, to: $1) }
 
-            TextField("", text: $draft, prompt: Text("+ write a task…").foregroundStyle(ink.opacity(0.45)))
+            TextField("", text: $draft, prompt: Text("+ write a task…").foregroundStyle(ink.opacity(0.45)), axis: .vertical) // wraps; Return still adds
                 .textFieldStyle(.plain)
                 .font(hand(17))
                 .focused($focus, equals: addField)
@@ -164,7 +177,7 @@ struct Note: View {
             .accessibilityLabel(done ? "Untick \(item.text)" : "Tick \(item.text)")
 
             if editing == item.id {
-                TextField("", text: $editText)
+                TextField("", text: $editText, axis: .vertical)
                     .textFieldStyle(.plain)
                     .font(hand(17))
                     .focused($focus, equals: item.id)
@@ -174,13 +187,9 @@ struct Note: View {
             } else {
                 Text(item.text)
                     .font(hand(17))
+                    .fixedSize(horizontal: false, vertical: true)
                     .opacity(done ? 0.55 : 1)
-                    .overlay {
-                        if done {
-                            Pen(points: [.init(x: 0, y: 0.6), .init(x: 0.35, y: 0.52), .init(x: 0.7, y: 0.58), .init(x: 1.02, y: 0.46)])
-                                .stroke(ink, lineWidth: 1.3)
-                        }
-                    }
+                    .textRenderer(Struck(on: done))
                     .frame(maxWidth: .infinity, alignment: .leading) // no tap gesture here: it blocks drag-to-reorder
                 if let when = waitingFor(item, now) {
                     Text(when).font(hand(13)).opacity(0.55)
