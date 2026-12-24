@@ -32,7 +32,6 @@ export default function Home() {
       </nav>
 
       <header className="hero" id="top">
-        <p className="badge">★ Free for macOS</p>
         <h1>The small things,<br />right on your desktop.</h1>
         <p className="lead">Call mom. Pick up flowers. Message the channel. Chit is one handwritten sticky note for everything too small for a task manager.</p>
         <div className="actions">
