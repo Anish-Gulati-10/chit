@@ -53,6 +53,7 @@ struct DragArea: NSViewRepresentable {
 }
 
 struct Note: View {
+    @AppStorage("pinned") private var pinned = false
     @State private var board = Board.load(fileURL)
     @State private var now = Date()
     @State private var draft = ""
@@ -98,6 +99,19 @@ struct Note: View {
                 .underline()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(DragArea())
+            Button {
+                pinned.toggle()
+                NSApp.windows.compactMap { $0 as? NoteWindow }.forEach { $0.pin(pinned) }
+            } label: {
+                Image(systemName: pinned ? "pin.fill" : "pin")
+                    .rotationEffect(.degrees(pinned ? 0 : 45))
+                    .opacity(pinned ? 1 : 0.5)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(pinned ? "Unpin: back to the desktop" : "Pin on top of all apps")
+            .accessibilityLabel(pinned ? "Unpin note" : "Pin note on top")
             Button(showHistory ? "← back" : "history") { showHistory.toggle(); now = Date() }
                 .buttonStyle(.plain)
                 .font(hand(14))
@@ -253,6 +267,13 @@ final class NoteWindow: NSWindow {
         (object as? NSTextField)?.drawsBackground = false
         return editor
     }
+
+    /// Pinned: floats over every app, full-screen ones too. Unpinned: lies on the desktop, above the icons.
+    func pin(_ on: Bool) {
+        level = on ? .floating : NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        collectionBehavior = on ? [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+                                : [.canJoinAllSpaces, .stationary, .ignoresCycle]
+    }
 }
 
 // Without this the first click on an inactive note only wakes it up.
@@ -273,9 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.backgroundColor = .clear
         window.hasShadow = true
         window.appearance = NSAppearance(named: .aqua) // paper stays paper in dark mode
-        // Sits on the desktop: above the icons, below every app window, on every Space.
-        window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.pin(UserDefaults.standard.bool(forKey: "pinned"))
         if let screen = NSScreen.main?.visibleFrame {
             window.setFrameOrigin(NSPoint(x: screen.maxX - 330, y: screen.maxY - 370))
         }
