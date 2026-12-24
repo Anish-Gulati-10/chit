@@ -10,6 +10,29 @@ let fileURL = testFile.map { URL(fileURLWithPath: $0) }
 let ink = Color(red: 0.11, green: 0.17, blue: 0.40)
 func hand(_ size: CGFloat) -> Font { .custom("Bradley Hand", size: size) }
 
+// Letters a touch tighter, words further apart. Kern is the gap added after a character.
+let letterKern: CGFloat = -0.1
+let wordKern: CGFloat = 3
+
+func spaced(_ string: String) -> AttributedString {
+    var out = AttributedString(string)
+    out.kern = letterKern
+    for i in out.characters.indices where out.characters[i] == " " {
+        out[i..<out.characters.index(after: i)].kern = wordKern
+    }
+    return out
+}
+
+/// The same spacing on whatever is being typed right now.
+func respace(_ editor: NSTextView) {
+    guard let storage = editor.textStorage else { return }
+    let string = storage.string as NSString
+    storage.addAttribute(.kern, value: letterKern, range: NSRange(location: 0, length: string.length))
+    for i in 0..<string.length where string.character(at: i) == 32 {
+        storage.addAttribute(.kern, value: wordKern, range: NSRange(location: i, length: 1))
+    }
+}
+
 /// A slightly wobbly pen line through the given points (unit coordinates).
 struct Pen: Shape {
     var points: [CGPoint]
@@ -100,6 +123,7 @@ struct Note: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .onReceive(clock) { now = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) { ($0.object as? NSTextView).map(respace) }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in now = Date() }
         .onChange(of: board.items) { saveFailed = (try? board.save(fileURL)) == nil }
         .onAppear { focus = addField }
@@ -107,7 +131,7 @@ struct Note: View {
 
     private var header: some View {
         HStack {
-            Text(showHistory ? "last 7 days" : now.formatted(.dateTime.weekday(.wide).day().month()))
+            Text(spaced(showHistory ? "last 7 days" : now.formatted(.dateTime.weekday(.wide).day().month())))
                 .font(hand(20))
                 .underline()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,7 +170,7 @@ struct Note: View {
             ForEach(items) { row($0, now: now) }
                 .onMove { board.move(items, from: $0, to: $1) }
 
-            TextField("", text: $draft, prompt: Text("+ write a task…").foregroundStyle(ink.opacity(0.45)), axis: .vertical) // wraps; Return still adds
+            TextField("", text: $draft, prompt: Text(spaced("+ write a task…")).foregroundStyle(ink.opacity(0.45)), axis: .vertical) // wraps; Return still adds
                 .textFieldStyle(.plain)
                 .font(hand(17))
                 .focused($focus, equals: addField)
@@ -185,7 +209,7 @@ struct Note: View {
                     .onExitCommand { editing = nil }
                     .onChange(of: focus) { if focus != item.id { finishEdit() } }
             } else {
-                Text(item.text)
+                Text(spaced(item.text))
                     .font(hand(17))
                     .fixedSize(horizontal: false, vertical: true)
                     .opacity(done ? 0.55 : 1)
@@ -248,7 +272,7 @@ struct Note: View {
                     ForEach(day.items) { item in
                         HStack(spacing: 9) {
                             Checkbox(done: true)
-                            Text(item.text).font(hand(16))
+                            Text(spaced(item.text)).font(hand(16))
                         }
                     }
                 }
