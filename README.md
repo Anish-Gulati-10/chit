@@ -30,10 +30,11 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 |---|---|
 | Add a task | Type and press Return |
 | Finish one | Tick its box. It stays crossed out for the rest of the day |
-| Reorder | Drag the task |
-| Edit or delete | Right-click the task |
-| Do it on another day | Right-click → **Save for…** → a day in the next 7, or the weekend |
-| Pull it back early | Right-click → **Bring to today** |
+| Reorder | Hover, then drag the handle at the end of the task |
+| Edit | Click the text, type, press Return |
+| Do it on another day | Hover → **⋯** → **Save for…** → a day in the next 7, or the weekend |
+| Delete | Hover → **⋯** → **Delete** |
+| Pull it back early | Hover → **⋯** → **Bring to today** |
 | See what you finished | **history** shows the last 7 days |
 | Keep it above other apps | Click the pin. Click again to send it back to the desktop |
 | Move the note | Drag the date or the paper's edges |

@@ -99,6 +99,7 @@ struct Note: View {
     @State private var showLater = false
     @State private var editing: UUID?
     @State private var editText = ""
+    @State private var hovered: UUID?
     @State private var saveFailed = false
     @FocusState private var focus: UUID?
     private let addField = UUID()
@@ -195,7 +196,7 @@ struct Note: View {
 
     private func row(_ item: Item, now: Date) -> some View {
         let done = item.doneDay != nil
-        return HStack(alignment: .firstTextBaseline, spacing: 9) {
+        return HStack(alignment: .top, spacing: 6) {
             Button { board.update(item.id) { $0.doneDay = done ? nil : dayKey(Date()) } } label: {
                 Checkbox(done: done)
             }
@@ -208,7 +209,8 @@ struct Note: View {
                     .font(hand(17))
                     .focused($focus, equals: item.id)
                     .onSubmit { finishEdit() }
-                    .onExitCommand { editing = nil }
+                    .onExitCommand { finishEdit() }
+                    .onChange(of: editText) { save(item.id) } // nothing lost if the app quits mid-edit
                     .onChange(of: focus) { if focus != item.id { finishEdit() } }
             } else {
                 Text(spaced(item.text))
@@ -216,14 +218,36 @@ struct Note: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .opacity(done ? 0.55 : 1)
                     .textRenderer(Struck(on: done))
-                    .frame(maxWidth: .infinity, alignment: .leading) // no tap gesture here: it blocks drag-to-reorder
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { edit(item) } // dragging is done from the handle, which this does not cover
                 if let when = waitingFor(item, now) {
                     Text(when).font(hand(13)).opacity(0.55)
                 }
             }
+
+            Menu { actions(item, now) } label: { Image(systemName: "ellipsis") }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .frame(width: 18, height: 20)
+                .opacity(hovered == item.id ? 0.7 : 0)
+                .accessibilityLabel("Options for \(item.text)")
+            Image(systemName: "line.3.horizontal") // drag handle: keep it free of gestures
+                .font(.system(size: 10))
+                .frame(width: 16, height: 20)
+                .contentShape(Rectangle())
+                .opacity(hovered == item.id ? 0.7 : 0)
+                .help("Drag to reorder")
         }
         .plainRow()
-        .contextMenu {
+        .onHover { inside in
+            if inside { hovered = item.id } else if hovered == item.id { hovered = nil }
+        }
+        .contextMenu { actions(item, now) }
+    }
+
+    @ViewBuilder private func actions(_ item: Item, _ now: Date) -> some View {
             Menu("Save for…") {
                 ForEach(1...7, id: \.self) { ahead in
                     let date = Calendar.current.date(byAdding: .day, value: ahead, to: now)!
@@ -237,9 +261,7 @@ struct Note: View {
             if waitingFor(item, now) != nil {
                 Button("Bring to today") { board.update(item.id) { $0.weekend = false; $0.onDay = nil } }
             }
-            Button("Edit") { edit(item) }
             Button("Delete", role: .destructive) { board.items.removeAll { $0.id == item.id } }
-        }
     }
 
     /// Short label for a task that is tucked away, e.g. "Sat 26".
@@ -255,14 +277,26 @@ struct Note: View {
         finishEdit()
         editText = item.text
         editing = item.id
-        DispatchQueue.main.async { focus = item.id }
+        DispatchQueue.main.async {
+            focus = item.id
+            // macOS selects everything on focus; put the cursor at the end so typing adds to the task.
+            DispatchQueue.main.async {
+                guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return }
+                editor.moveToEndOfDocument(nil)
+                respace(editor)
+            }
+        }
+    }
+
+    /// An emptied field keeps the old text; deleting is explicit.
+    private func save(_ id: UUID) {
+        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if editing == id, !text.isEmpty { board.update(id) { $0.text = text } }
     }
 
     private func finishEdit() {
-        guard let id = editing else { return }
+        if let id = editing { save(id) }
         editing = nil
-        let text = editText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty { board.update(id) { $0.text = text } } // emptied text keeps the old one; delete is explicit
     }
 
     private var history: some View {
