@@ -25,33 +25,6 @@ struct Pen: Shape {
     }
 }
 
-/// A real note: edges not quite straight, and the bottom-right corner lifting a little.
-struct Paper: Shape {
-    static let curl: CGFloat = 22
-    func path(in r: CGRect) -> Path {
-        let c = Self.curl
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX + 2, y: r.minY + 1))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - 1, y: r.minY + 2), control: CGPoint(x: r.midX, y: r.minY - 1))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - 2, y: r.maxY - c), control: CGPoint(x: r.maxX + 1, y: r.midY))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - c, y: r.maxY - 2), control: CGPoint(x: r.maxX - 5, y: r.maxY - 5))
-        p.addQuadCurve(to: CGPoint(x: r.minX + 2, y: r.maxY - 1), control: CGPoint(x: r.midX, y: r.maxY - 5))
-        p.addQuadCurve(to: CGPoint(x: r.minX + 2, y: r.minY + 1), control: CGPoint(x: r.minX - 1, y: r.midY))
-        return p
-    }
-}
-
-/// The underside showing where the corner has turned up.
-struct Curl: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.maxX - 2, y: r.minY))
-        p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - 2), control: CGPoint(x: r.maxX - 5, y: r.maxY - 5))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - 2, y: r.minY), control: CGPoint(x: r.minX + 3, y: r.minY + 3))
-        return p
-    }
-}
-
 struct Checkbox: View {
     let done: Bool
     var body: some View {
@@ -111,15 +84,7 @@ struct Note: View {
             }
             DragArea() // the paper margins move the note too
         }
-        .clipShape(Paper())
-        .overlay(alignment: .bottomTrailing) {
-            Curl()
-                .fill(LinearGradient(colors: [Color(red: 1, green: 0.97, blue: 0.75), Color(red: 0.90, green: 0.79, blue: 0.36)],
-                                     startPoint: .bottomTrailing, endPoint: .topLeading))
-                .frame(width: Paper.curl, height: Paper.curl)
-                .shadow(color: .black.opacity(0.22), radius: 3, x: -2, y: -2)
-                .allowsHitTesting(false)
-        }
+        .clipShape(RoundedRectangle(cornerRadius: 4))
         .onReceive(clock) { now = $0 }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in now = Date() }
         .onChange(of: board.items) { saveFailed = (try? board.save(fileURL)) == nil }
