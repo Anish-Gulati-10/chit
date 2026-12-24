@@ -91,3 +91,15 @@ Everything stays on your Mac, in `~/Library/Application Support/StickyTodo/tasks
 ## License
 
 [MIT](LICENSE)
+
+## Website
+
+A Next.js page in `website/`.
+
+```bash
+npm --prefix website install
+```
+
+```bash
+npm --prefix website run dev
+```
