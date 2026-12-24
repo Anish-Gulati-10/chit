@@ -49,7 +49,7 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 
 ## Install
 
-1. Download `Chit-1.0.0.zip` from the [latest release](../../releases/latest) and unzip it.
+1. Download `Chit-1.0.1.zip` from the [latest release](../../releases/latest) and unzip it.
 2. Move **Chit.app** to your Applications folder and open it.
 3. The app is not notarized by Apple, so the first launch is blocked. Open **System Settings → Privacy & Security** and click **Open Anyway**.
 
