@@ -86,3 +86,7 @@ Everything stays on your Mac, in `~/Library/Application Support/StickyTodo/tasks
 | `Store.swift` | Tasks, day rules, saving |
 | `Test.swift` | Checks for `Store.swift`, run by `build.sh` |
 | `icon.swift` | Draws the icon. Run `swift icon.swift && iconutil -c icns build/Chit.iconset -o AppIcon.icns` |
+
+## License
+
+[MIT](LICENSE)
