@@ -1,6 +1,22 @@
-# Chit
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Chit icon">
+</p>
 
-A handwritten sticky note on your Mac desktop for the small things of the day.
+<h1 align="center">Chit</h1>
+
+<p align="center">A handwritten sticky note on your Mac desktop for the small things of the day.</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>Download for Mac</b></a> · macOS 15+ · Apple silicon and Intel
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/today.png" width="260" alt="Today's tasks on the note"><br>Today</td>
+    <td align="center"><img src="docs/later.png" width="260" alt="Tasks saved for later days"><br>Saved for later</td>
+    <td align="center"><img src="docs/history.png" width="260" alt="Ticked tasks from the last 7 days"><br>Last 7 days</td>
+  </tr>
+</table>
 
 ## Why
 
@@ -32,7 +48,15 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 
 ## Install
 
-Needs macOS 15 or later and Xcode (or its command line tools).
+1. Download `Chit-1.0.0.zip` from the [latest release](../../releases/latest) and unzip it.
+2. Move **Chit.app** to your Applications folder and open it.
+3. The app is not notarized by Apple, so the first launch is blocked. Open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+On first launch Chit adds itself to your login items.
+
+## Build from source
+
+Needs Xcode or its command line tools.
 
 ```bash
 ./build.sh
@@ -42,7 +66,7 @@ Needs macOS 15 or later and Xcode (or its command line tools).
 open build/Chit.app
 ```
 
-On first launch Chit adds itself to your login items. If you move the folder, turn open-at-login off and on again.
+Written in Swift with SwiftUI and AppKit. No third-party dependencies.
 
 ## Your data
 
@@ -51,7 +75,7 @@ Everything stays on your Mac, in `~/Library/Application Support/StickyTodo/tasks
 ## Uninstall
 
 1. Right-click beside the date → **Don't open at login**, then **Quit Chit**.
-2. Delete this folder.
+2. Delete Chit.app.
 3. Delete `~/Library/Application Support/StickyTodo` to remove your tasks too.
 
 ## Code
