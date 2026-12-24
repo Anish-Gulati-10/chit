@@ -1,10 +1,16 @@
+import Image, { type StaticImageData } from 'next/image';
+import historyShot from '@/public/history.png';
+import icon from '@/public/icon.png';
+import laterShot from '@/public/later.png';
+import todayShot from '@/public/today.png';
+
 const repo = 'https://github.com/Anish-Gulati-10/chit';
 const download = `${repo}/releases/latest`;
 
-const features = [
-  ['blue', 'Write it in seconds', 'Type, press Return, done. Click any task to change it and drag to put the important one on top.', '/today.png', 'Today’s tasks on the sticky note'],
-  ['dark', 'Save it for later', 'Pick a day in the next week, or the weekend. The task stays out of sight until then.', '/later.png', 'Tasks waiting for the weekend and a chosen day'],
-  ['green', 'See what you did', 'Unticked tasks carry over. History shows everything you finished in the last 7 days.', '/history.png', 'Ticked tasks from the last 7 days'],
+const features: [string, string, string, StaticImageData, string][] = [
+  ['blue', 'Write it in seconds', 'Type, press Return, done. Click any task to change it and drag to put the important one on top.', todayShot, 'Today’s tasks on the sticky note'],
+  ['dark', 'Save it for later', 'Pick a day in the next week, or the weekend. The task stays out of sight until then.', laterShot, 'Tasks waiting for the weekend and a chosen day'],
+  ['green', 'See what you did', 'Unticked tasks carry over. History shows everything you finished in the last 7 days.', historyShot, 'Ticked tasks from the last 7 days'],
 ];
 
 const more = ['Lives on your desktop', 'Pin above other apps', 'Handwritten feel', 'No account', 'Data stays on your Mac', 'Open source (MIT)'];
@@ -21,7 +27,7 @@ export default function Home() {
   return (
     <div className="sheet">
       <nav>
-        <a className="brand" href="#top"><img src="/icon.png" alt="" width="28" height="28" />Chit</a>
+        <a className="brand" href="#top"><Image src={icon} alt="" width={28} height={28} />Chit</a>
         <div className="links">
           <a href="#features">Features</a>
           <a href="#install">Install</a>
@@ -45,9 +51,9 @@ export default function Home() {
           <a className="button light" href={repo}>View source</a>
         </div>
         <div className="stage">
-          <img className="side left" src="/history.png" alt="" />
-          <img className="main" src="/today.png" alt="The Chit sticky note with today’s tasks" />
-          <img className="side right" src="/later.png" alt="" />
+          <Image className="side left" src={historyShot} alt="" priority />
+          <Image className="main" src={todayShot} alt="The Chit sticky note with today’s tasks" priority />
+          <Image className="side right" src={laterShot} alt="" priority />
         </div>
       </header>
 
@@ -63,7 +69,7 @@ export default function Home() {
             <article className={tone} key={title}>
               <h3>{title}</h3>
               <p>{text}</p>
-              <img src={src} alt={alt} />
+              <Image src={src} alt={alt} />
             </article>
           ))}
         </div>
@@ -92,7 +98,7 @@ export default function Home() {
       </section>
 
       <footer>
-        <span className="brand"><img src="/icon.png" alt="" width="22" height="22" />Chit</span>
+        <span className="brand"><Image src={icon} alt="" width={22} height={22} />Chit</span>
         <span><a href={repo}>GitHub</a> · <a href={`${repo}/blob/main/LICENSE`}>MIT license</a></span>
       </footer>
     </div>
