@@ -29,7 +29,7 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 | You want to | Do this |
 |---|---|
 | Add a task | Type and press Return |
-| Finish one | Tick its box. It stays crossed out for the rest of the day |
+| Finish one | Tick its box. It drops to the bottom and stays crossed out for the rest of the day |
 | Reorder | Hover, then drag the handle at the end of the task |
 | Edit | Click the text, type, press Return |
 | Do it on another day | Hover → **⋯** → **Save for…** → a day in the next 7, or the weekend |

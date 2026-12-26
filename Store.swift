@@ -23,9 +23,9 @@ struct Board: Codable {
         (item.weekend && !isWeekend(now)) || (item.onDay ?? "") > dayKey(now)
     }
 
-    /// What is on the note: open tasks that are due, plus the ones ticked today.
+    /// What is on the note: open tasks that are due, then the ones ticked today.
     func today(_ now: Date) -> [Item] {
-        items.filter { $0.doneDay == dayKey(now) || ($0.doneDay == nil && !waiting($0, now)) }
+        items.filter { $0.doneDay == nil && !waiting($0, now) } + items.filter { $0.doneDay == dayKey(now) }
     }
 
     /// Tasks tucked away for a later day.
@@ -54,7 +54,9 @@ struct Board: Codable {
     mutating func move(_ visible: [Item], from: IndexSet, to: Int) {
         let moving = from.map { visible[$0] }
         let ids = Set(moving.map(\.id))
-        let before = visible[to...].first { !ids.contains($0.id) }
+        // Open and ticked tasks are listed apart, so only a neighbour of the same kind marks the spot.
+        let ticked = moving.first?.doneDay != nil
+        let before = visible[to...].first { !ids.contains($0.id) && ($0.doneDay != nil) == ticked }
         items.removeAll { ids.contains($0.id) }
         let at = items.firstIndex { $0.id == before?.id } ?? items.endIndex
         items.insert(contentsOf: moving, at: at)

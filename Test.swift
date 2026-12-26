@@ -16,7 +16,7 @@ import Foundation
         assert(names(b.today(mon)) == ["a", "b", "c"], "missed weekend task waits for next Saturday")
 
         b.update(b.items[0].id) { $0.doneDay = dayKey(thu) }
-        assert(names(b.today(thu)) == ["a", "b", "c"], "ticked today stays visible")
+        assert(names(b.today(thu)) == ["b", "c", "a"], "ticked today stays visible, at the bottom")
         assert(names(b.today(fri)) == ["b", "c"], "open tasks carry over, ticked ones drop off")
         assert(b.history(fri).count == 7 && names(b.history(fri)[1].items) == ["a"])
         assert(b.history(day(31)).allSatisfy { $0.items.isEmpty }, "older than 7 days")
@@ -27,6 +27,14 @@ import Foundation
         v = b.today(fri)
         b.move(v, from: [0], to: 2)
         assert(names(b.today(fri)) == ["b", "c"] && b.items.count == 4)
+
+        var m = Board()
+        ["done", "x", "y"].forEach { m.add($0) }
+        m.update(m.items[0].id) { $0.doneDay = dayKey(thu) }
+        m.move(m.today(thu), from: [0], to: 2) // x dropped under y, just above the ticked one
+        assert(names(m.today(thu)) == ["y", "x", "done"])
+        m.update(m.items.first { $0.text == "done" }!.id) { $0.doneDay = nil }
+        assert(names(m.today(thu)) == ["done", "y", "x"], "unticking puts it back where it was")
 
         var d = Board()
         d.add("flowers")
