@@ -51,8 +51,8 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 
 ## Install
 
-1. Download `Chit-1.0.2.zip` from the [latest release](../../releases/latest) and unzip it.
-2. Move **Chit.app** to your Applications folder and open it.
+1. Download `Chit-1.1.0.dmg` from the [latest release](../../releases/latest) and open it.
+2. Drag **Chit** into Applications, then open it from there.
 3. The app is not notarized by Apple, so the first launch is blocked. Open **System Settings → Privacy & Security** and click **Open Anyway**.
 
 On first launch Chit adds itself to your login items.
@@ -67,6 +67,12 @@ Needs Xcode or its command line tools.
 
 ```bash
 open build/Chit.app
+```
+
+To pack the installer (`build/Chit-<version>.dmg`):
+
+```bash
+./dmg.sh
 ```
 
 Written in Swift with SwiftUI and AppKit. No third-party dependencies.
