@@ -41,9 +41,26 @@ struct Board: Codable {
         }
     }
 
-    mutating func add(_ text: String) {
+    /// A last word like "@fri", "@tomorrow" or "@weekend" saves the task for then. Any other "@name" stays as typed.
+    mutating func add(_ text: String, now: Date = Date()) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !t.isEmpty { items.append(Item(text: t)) }
+        if t.isEmpty { return }
+        var item = Item(text: t)
+        if let space = t.lastIndex(where: \.isWhitespace) {
+            let word = t[t.index(after: space)...].lowercased()
+            let names = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+            var ahead: Int?
+            if word == "@today" { ahead = 0 }
+            if word == "@tomorrow" || word == "@tmrw" { ahead = 1 }
+            if let day = names.firstIndex(where: { word == "@" + $0 || word == "@" + $0.prefix(3) }) {
+                // The next such day; today's own name means a week from now.
+                ahead = (day + 7 - Calendar.current.component(.weekday, from: now)) % 7 + 1
+            }
+            if let ahead, ahead > 0 { item.onDay = dayKey(Calendar.current.date(byAdding: .day, value: ahead, to: now)!) }
+            item.weekend = word == "@weekend"
+            if ahead != nil || item.weekend { item.text = t[..<space].trimmingCharacters(in: .whitespacesAndNewlines) }
+        }
+        items.append(item)
     }
 
     mutating func update(_ id: UUID, _ change: (inout Item) -> Void) {

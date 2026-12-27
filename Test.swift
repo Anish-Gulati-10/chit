@@ -45,6 +45,13 @@ import Foundation
         let old = #"{"items":[{"id":"11111111-1111-1111-1111-111111111111","text":"x","weekend":false}]}"#
         assert(try! JSONDecoder().decode(Board.self, from: Data(old.utf8)).items.count == 1, "old file still loads")
 
+        var q = Board() // thu is 24 Dec 2026
+        ["call her @fri", "gym @Thursday", "rest @weekend", "tea @tmrw", "now @today", "ping @sam", "@fri", "mail a@b.com"]
+            .forEach { q.add($0, now: thu) }
+        assert(names(q.items) == ["call her", "gym", "rest", "tea", "now", "ping @sam", "@fri", "mail a@b.com"])
+        assert(q.items[0].onDay == dayKey(fri) && q.items[1].onDay == dayKey(day(31)) && q.items[3].onDay == dayKey(fri))
+        assert(q.items[2].weekend && q.items[2].onDay == nil && q.items[4].onDay == nil && q.items[5].onDay == nil)
+
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("sticky-test-\(UUID())/t.json")
         try b.save(url)
         assert(Board.load(url).items == b.items)

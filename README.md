@@ -29,6 +29,7 @@ Chit is that place: one note, no projects, tags, accounts or notifications.
 | You want to | Do this |
 |---|---|
 | Add a task | Type and press Return |
+| Add it for a day | End with `@fri`, `@tomorrow` or `@weekend`, like `call mom @fri` |
 | Finish one | Tick its box. It drops to the bottom and stays crossed out for the rest of the day |
 | Reorder | Hover, then drag the handle at the end of the task |
 | Edit | Click the text, type, press Return |
