@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox // system-wide shortcut without asking for Accessibility access
 import Combine
 import ServiceManagement
 import SwiftUI
@@ -90,6 +91,10 @@ struct DragArea: NSViewRepresentable {
     func updateNSView(_: Grip, context _: Context) {}
 }
 
+extension Notification.Name { static let quickAdd = Notification.Name("quickAdd") }
+
+private func endQuickAdd() { (NSApp.delegate as? AppDelegate)?.endQuickAdd(goBack: true) }
+
 struct Note: View {
     @AppStorage("pinned") private var pinned = false
     @State private var board = Board.load(fileURL)
@@ -130,6 +135,13 @@ struct Note: View {
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in now = Date() }
         .onChange(of: board.items) { saveFailed = (try? board.save(fileURL)) == nil }
         .onAppear { focus = addField }
+        .onReceive(NotificationCenter.default.publisher(for: .quickAdd)) { _ in
+            finishEdit()
+            showHistory = false
+            focus = nil
+            // shortcut: does not scroll to the field, add that if the list outgrows the note.
+            DispatchQueue.main.async { focus = addField }
+        }
     }
 
     private var header: some View {
@@ -177,7 +189,8 @@ struct Note: View {
                 .textFieldStyle(.plain)
                 .font(hand(17))
                 .focused($focus, equals: addField)
-                .onSubmit { board.add(draft); draft = ""; focus = addField }
+                .onSubmit { board.add(draft); draft = ""; focus = addField; endQuickAdd() }
+                .onExitCommand { endQuickAdd() }
                 .plainRow()
 
             if !later.isEmpty {
@@ -361,6 +374,40 @@ final class NoteHost: NSHostingView<Note> {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NoteWindow!
+    private var quick = false
+    private var returnTo: NSRunningApplication?
+
+    /// Control-Option-N from any app: bring the note up, ready to type.
+    func quickAdd() {
+        if !quick { returnTo = NSWorkspace.shared.frontmostApplication }
+        quick = true
+        window.pin(true)
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        NotificationCenter.default.post(name: .quickAdd, object: nil)
+    }
+
+    /// Put the note back where it lives, and go back to what you were doing.
+    func endQuickAdd(goBack: Bool) {
+        guard quick else { return }
+        quick = false
+        window.pin(UserDefaults.standard.bool(forKey: "pinned"))
+        if goBack { returnTo?.activate() }
+    }
+
+    func applicationDidResignActive(_: Notification) { endQuickAdd(goBack: false) }
+
+    private func registerShortcut() {
+        var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
+            (NSApp.delegate as? AppDelegate)?.quickAdd()
+            return noErr
+        }, 1, &pressed, nil, nil)
+        var key: EventHotKeyRef?
+        let status = RegisterEventHotKey(UInt32(kVK_ANSI_N), UInt32(controlKey | optionKey),
+                                         EventHotKeyID(signature: 0x4348_4954, id: 1), GetApplicationEventTarget(), 0, &key)
+        if status != noErr { NSLog("Control-Option-N is not available: \(status)") }
+    }
 
     func applicationDidFinishLaunching(_: Notification) {
         window = NoteWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 340),
@@ -378,6 +425,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         window.setFrameAutosaveName("StickyTodo") // remembers where you put it
         window.makeKeyAndOrderFront(nil)
+        registerShortcut()
 
         if testFile == nil, !UserDefaults.standard.bool(forKey: "askedLogin") {
             UserDefaults.standard.set(true, forKey: "askedLogin")
